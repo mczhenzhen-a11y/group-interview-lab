@@ -1,0 +1,12 @@
+# 本地匿名练习记录：运行时自动创建/写入，不应进仓库
+server/data/records.json
+
+# 依赖与系统/编辑器产物
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.playwright-mcp/
+
+# Pages 构建产物
+_site/

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>群面拆解台 · 产品岗校招</title>
+  <meta name="description" content="开源、免费的产品岗校招群面练习项目。按题型拆解群面题目，先自己搭架构，交卷后再对照标准拆解。">
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20fill='%23f7f8f9'/%3E%3Cpath%20d='M7%209h18M7%2016h18M7%2023h10'%20stroke='%23224a68'%20stroke-width='2'/%3E%3Cpath%20d='M20%2021l7%207'%20stroke='%23b23d2b'%20stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1 class="brand-name">群面拆解台</h1>
+      <span class="brand-sub">产品岗 · 校招</span>
+    </div>
+    <div class="topbar-right">
+      <span id="connStatus" class="conn is-off">连接中</span>
+      <span class="hide-sm">开源 · 免费</span>
+      <button class="link-btn" data-nav="about">关于开源</button>
+      <button class="link-btn" data-nav="records">练过的题</button>
+      <span id="accountArea"></span>
+    </div>
+  </header>
+
+  <div class="shell" id="shell">
+    <main class="main"><div class="main-inner"><p class="empty">正在连接后端…</p></div></main>
+  </div>
+
+  <!-- 云服务 SDK：CDN 形式（本工程是原生 HTML + 无构建步骤的 JS） -->
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+  <script>
+    /* 公开配置：只能来自云端开通时返回的 publicConfig。
+       endpoint / publishableKey / oauthRelayBaseUrl 都不从 location 推导、不硬编码到别处。 */
+    window.GM_PUBLIC_CONFIG = {
+      endpoint: "https://group-interview-lab-75454.app.workbuddy.host",
+      oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
+      publishableKey: "wbpk_pu10brECRlPwo7butSfEV4_c856gv1W1Lh127PXNHtmjWosqHYn7rKy"
+    };
+    /* 全应用只初始化一次，Auth / Database 共用同一个实例 */
+    window.GMCloud = window.WorkBuddyCloud
+      ? WorkBuddyCloud.createWorkBuddyCloud({
+          endpoint: GM_PUBLIC_CONFIG.endpoint,
+          oauthRelayBaseUrl: GM_PUBLIC_CONFIG.oauthRelayBaseUrl,
+          publishableKey: GM_PUBLIC_CONFIG.publishableKey
+        })
+      : null;
+  </script>
+  <script src="src/data.js"></script>
+  <script src="src/repository.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+群面拆解台 / Group Interview Workbench
+Copyright (c) 2026 群面拆解台 contributors
+
+本仓库采用「代码 / 内容」双许可，请以对应部分为准。
+
+==========================================================
+一、代码（server/、src/、scripts/、assets/、index.html 等）
+==========================================================
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==========================================================
+二、题库与拆解内容（server/data/questions.json 及其生成的 src/data.js）
+==========================================================
+
+本项目原创改写、编撰与审校的部分，按
+Creative Commons Attribution-ShareAlike 4.0 International（CC BY-SA 4.0）
+提供：你可以自由分享与改编，但须署名、须以相同方式共享。
+全文：https://creativecommons.org/licenses/by-sa/4.0/
+
+重要说明：
+1. 题目素材来自公开面经、专栏、讨论区与整理文档，每题的原始出处写在
+   questions.json 对应题目的 source 字段与分类的 sourceNote 中。原始题目、
+   面经与复盘的权利归各自作者所有，本许可不覆盖、也不试图覆盖这些原始内容。
+2. 题干均为改写，不照抄原文；面经中的企业标注（如【腾讯】【字节】等）
+   一律视为作者自述，不代表该企业官方真题，本仓库不作此宣称。
+3. 若原作者或权利人希望某条素材不再被收录，请通过项目 issue 提出，
+   核实后会移除或重新改写该条目。
+4. 本内容仅供学习与练习使用，不构成任何面试结果承诺，也不用于商业销售。
+
+==========================================================
+三、非商业化声明
+==========================================================
+
+本项目为开源、免费、非营利项目：不设付费墙、不提供订阅或通行证、
+不按校按届授权收费、不接广告、不做按次 AI 打分点评。
+任何基于本项目的再发布若改变上述性质，与本仓库贡献者无关。
