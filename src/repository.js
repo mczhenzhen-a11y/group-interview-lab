@@ -380,6 +380,9 @@ window.GMRepo = (function () {
           } catch (e) { /* SDK 无此能力时忽略 */ }
         }
         try {
+          /* 纯静态托管（GitHub Pages）在构建时注入 GM_STATIC_FLAG：
+             没有 /api/v1，不必发一个必然 404 的探测请求，直接用 src/data.js 兜底。 */
+          if (window.GM_STATIC) throw new Error('静态托管：跳过后端探测');
           const data = await request('/bootstrap');
           online = true;
           cache = data;

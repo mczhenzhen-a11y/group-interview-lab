@@ -121,6 +121,12 @@ git push -u origin main
 然后在仓库 **Settings → Pages → Build and deployment** 选择 **GitHub Actions**；
 仓库自带的 `.github/workflows/pages.yml` 会在每次 push 到 `main` 时自动部署，
 只把 `index.html`、`assets/`、`src/` 打包成静态产物，不会把 `server/`、`scripts/` 暴露出去。
+静态产物会注入 `GM_STATIC` 标记，前端据此跳过 `/api/v1` 探测、直接用 `src/data.js` 兜底。
+
+本项目当前的公开仓库与 Pages 站点：
+
+- 仓库：<https://github.com/mczhenzhen-a11y/group-interview-lab>
+- 站点：<https://mczhenzhen-a11y.github.io/group-interview-lab/>
 
 静态部署下的能力边界（这是设计内的降级，不是故障）：
 

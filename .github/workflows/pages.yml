@@ -28,6 +28,9 @@ jobs:
           mkdir -p _site
           cp index.html _site/
           cp -r assets src _site/
+          # 静态产物注入标记：跳过 /api/v1 探测，直接用 src/data.js 离线兜底
+          sed -i 's#<!-- GM_STATIC_FLAG -->#<script>window.GM_STATIC = true;</script>#' _site/index.html
+          grep -q 'GM_STATIC = true' _site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
