@@ -28,8 +28,11 @@ jobs:
           mkdir -p _site
           cp index.html _site/
           cp -r assets src _site/
+          V=${GITHUB_SHA::7}
           # 静态产物注入标记：跳过 /api/v1 探测，直接用 src/data.js 离线兜底
           sed -i 's#<!-- GM_STATIC_FLAG -->#<script>window.GM_STATIC = true;</script>#' _site/index.html
+          # 静态资源带提交版本号：每次部署 URL 变化，避免浏览器沿用 CDN 里的旧脚本
+          sed -i "s#src/data.js#src/data.js?v=$V#; s#src/repository.js#src/repository.js?v=$V#; s#src/app.js#src/app.js?v=$V#; s#assets/styles.css#assets/styles.css?v=$V#" _site/index.html
           grep -q 'GM_STATIC = true' _site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
