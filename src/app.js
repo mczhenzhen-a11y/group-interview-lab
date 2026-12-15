@@ -1,4 +1,4 @@
-/* 群面拆解台 — 视图与状态（B 版 / v0.7.0 开源版）
+/* 群面拆解台 — 视图与状态（B 版 / v0.8.0 开源版）
  * 开源、免费、非营利：无付费墙、无订阅、无广告，不做 AI 现场打分点评。
  * 题库经 GMRepo 走 /api/v1；账号与云端练习记录经 GMRepo 走 WorkBuddy 云服务。
  * 登录后可把本机匿名时期的练习记录一键迁入云端（记录页入口，幂等可重试）。
@@ -29,7 +29,8 @@
     authError: '',
     authNotice: '',
     sessionExpired: false,
-    migBusy: false      // 匿名记录迁云进行中（防重复点击）
+    migBusy: false,     // 匿名记录迁云进行中（防重复点击）
+    practiced: {}       // questionId -> 已练次数与最好覆盖，用于题库里标出「练过」
   };
 
   /* ---------- 路由 ---------- */
@@ -101,7 +102,7 @@
             <button class="btn btn-lg" data-nav="bank">从题库挑一道</button>
             <button class="btn btn-ghost btn-lg" data-nav="analysis">先看四类题怎么破</button>
           </div>
-          <p class="hero-note">题库现有 ${qs.length} 道题，分 ${cats.length} 类，每道都配了预置对照卡。</p>
+          <p class="hero-note">题库现有 ${qs.length} 道题，分 ${cats.length} 类，每道都配了预置对照卡。${Object.keys(state.practiced).length ? '你已经练过 ' + Object.keys(state.practiced).length + ' 道。' : ''}</p>
         </div>
         <div class="hero-sheet" aria-hidden="true">
           <div class="sheet-holes"><i></i><i></i><i></i></div>
@@ -135,7 +136,28 @@
           </button>`;
         }).join('')}
       </div>
-      <p class="source-note">题型划分参考牛客、人人都是产品经理、鸟哥笔记、B 站公开面经中的产品岗群面总结；第一版聚焦产品经理 / 产品运营方向。</p>
+
+      <section class="how-to" aria-label="练习方式">
+        <h2 class="section-title">怎么练，三步</h2>
+        <div class="how-steps">
+          <div class="how-step">
+            <span class="how-no">01</span>
+            <h3>只给题，先自己写</h3>
+            <p>三步分步追问，逼你先交出自己的思路。交卷前不会露出拆解、对照项、翻车点和示范思路。</p>
+          </div>
+          <div class="how-step">
+            <span class="how-no">02</span>
+            <h3>交卷后逐条对照</h3>
+            <p>展开预置拆解，自己勾「哪些我覆盖到了」。不给分数、不判对错，只看思路缺在哪一步。</p>
+          </div>
+          <div class="how-step">
+            <span class="how-no">03</span>
+            <h3>回到题型，看薄弱点</h3>
+            <p>对照项按读题、立标准、给结论、撑论据、收敛五个阶段归拢，哪一步反复漏就先练哪一步。</p>
+          </div>
+        </div>
+      </section>
+      <p class="source-note">题型划分参考牛客、人人都是产品经理、鸟哥笔记、B 站公开面经中的产品岗群面总结；聚焦产品经理 / 产品运营方向。</p>
     </div>`;
   }
 
@@ -164,7 +186,7 @@
         ${list.map(q => `<button class="q-row" data-nav="question" data-id="${q.id}">
           <span class="q-row-title">${esc(q.title)} ${roleMark(q.role)}</span>
           <span class="q-row-src">${esc(q.source)}</span>
-          <span class="q-row-go">开始拆解</span>
+          ${qRowGo(q.id)}
         </button>`).join('')}
       </div>
     </div>`;
@@ -174,6 +196,20 @@
   function roleName(r) { return r === 'ops' ? '产品运营' : r === 'pm' ? '产品经理' : '产品岗通用'; }
   function roleMark(r) {
     return `<em class="role-mark ${r === 'ops' ? 'is-ops' : ''}">${roleName(r)}</em>`;
+  }
+
+  /* 已练过的题在列表里给一个克制的回访标记；不改变列表结构，只换掉右侧那句引导 */
+  function qRowGo(id) {
+    const p = state.practiced[id];
+    return p
+      ? `<span class="q-row-go is-practiced">${p.count > 1 ? '练过 ' + p.count + ' 次' : '练过'} · 再练</span>`
+      : '<span class="q-row-go">开始拆解</span>';
+  }
+
+  /* 对照项上的框架阶段印章：把能力画像的五阶段口径落到逐条对照里 */
+  function stageChip(stage) {
+    const s = (window.GMRepo.stages() || []).find(x => x.id === stage);
+    return s ? `<em class="stage-chip">${esc(s.no)} ${esc(s.name)}</em>` : '';
   }
 
   function renderBank(cats, qs) {
@@ -220,7 +256,7 @@
         <span class="q-tag">${esc(c.name)}</span>
         <span class="q-row-title">${esc(q.title)} ${roleMark(q.role)}</span>
         <span class="q-row-src">${esc(q.source)}</span>
-        <span class="q-row-go">开始拆解</span>
+        ${qRowGo(q.id)}
       </button>`;
     }).join('');
   }
@@ -302,10 +338,10 @@
       </div>`;
     }).join('');
 
-    const stepBars = q.steps.map((_, i) => {
+    const stepNodes = q.steps.map((_, i) => {
       const n = i + 1;
-      const cls = n < unlocked ? 'is-done' : n === unlocked ? 'is-now' : '';
-      return `<i class="${cls}"></i>`;
+      const cls = submitted || n < unlocked ? 'is-done' : n === unlocked ? 'is-now' : '';
+      return `<span class="step-node ${cls}">${n}</span>`;
     }).join('');
 
     const submitRow = `<div class="submit-row">
@@ -320,14 +356,19 @@
       <p class="crumb"><button data-nav="home">全部题型</button> / <button data-nav="category" data-id="${cat.id}">${esc(cat.name)}</button> / 这一题</p>
       <div class="q-head">
         <h1 class="q-title">${esc(q.title)}</h1>
-        <div class="q-meta"><span>${esc(cat.name)}</span><span>适配岗位：${roleName(q.role)}</span><span>${esc(q.source)}</span><span>${esc(q.duration)}</span></div>
+        <div class="q-facts">
+          <div class="q-fact"><span>题型</span><strong>${esc(cat.name)}</strong></div>
+          <div class="q-fact"><span>适配岗位</span><strong>${roleName(q.role)}</strong></div>
+          <div class="q-fact"><span>时间</span><strong>${esc(q.duration)}</strong></div>
+        </div>
+        <p class="q-source">出处：${esc(q.source)}</p>
         <div class="prompt-box"><span class="pb-label">题面</span>${esc(q.prompt)}</div>
       </div>
       <h2 class="stage-label">先自己拆<span class="sl-note">这一步不会给你任何答案</span></h2>
       <p class="stage-hint">按顺序写，写完一问再展开下一问。写得粗糙没关系，重点是让思路先成形。</p>
       <div class="step-track">
-        <div class="step-bars">${stepBars}</div>
-        <span class="step-txt">第 ${Math.min(unlocked, q.steps.length)} / ${q.steps.length} 问${submitted ? ' · 已交卷' : ''}</span>
+        <div class="step-nodes">${stepNodes}</div>
+        <span class="step-txt">第 ${Math.min(unlocked, q.steps.length)} / ${q.steps.length} 问${submitted ? ' · 已交卷' : ' · 写完一问再展开下一问'}</span>
       </div>
       <div id="asks">${askHtml}</div>
       ${submitRow}
@@ -349,6 +390,10 @@
       <div class="review">
         <div class="review-head"><h2 class="review-title">对照卡</h2>
           <span class="review-sub">${esc(q.reference.type)} · 预置内容，不随作答变化</span></div>
+        <div class="review-block"><h3 class="review-block-title">题目埋了哪些限制</h3>
+          <p class="review-text" style="font-size:13px;color:var(--ink-3)">读题时该圈出来的硬约束。先对一遍，再看自己的思路有没有踩空。</p>
+          <ul class="constraint-list">${q.constraints.map((c, i) => `<li><span class="c-no">${String(i + 1).padStart(2, '0')}</span><span>${esc(c)}</span></li>`).join('')}</ul>
+        </div>
         <div class="review-block"><h3 class="review-block-title">这题真正在问什么</h3>
           <p class="review-text">${esc(q.reference.reallyAsking)}</p></div>
         <div class="review-block"><h3 class="review-block-title">标准拆解</h3>
@@ -358,11 +403,11 @@
           <ul class="checklist" data-checklist="${q.id}">
             ${q.checklist.map((c, i) => `<li><label class="check-item">
               <input type="checkbox" data-ci="${i}">
-              <span><span class="check-label">${esc(c.label)}</span>
+              <span><span class="check-label">${esc(c.label)} ${stageChip(c.stage)}</span>
               <span class="check-detail" style="display:block">${esc(c.detail)}</span></span>
             </label></li>`).join('')}
           </ul>
-          <p class="score-line" id="scoreLine">覆盖 <strong>0</strong> / ${q.checklist.length} 条</p>
+          <p class="score-line" id="scoreLine">覆盖 <strong>0</strong> / ${q.checklist.length} 条<span class="cover-meter"><i style="width:0%"></i></span></p>
         </div>
         <div class="review-block"><h3 class="review-block-title">常见翻车点</h3>
           <ul class="trap-list">${q.traps.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
@@ -449,12 +494,17 @@
           '<div class="end-row"><button class="btn" data-nav="bank">去题库挑一道</button></div>';
         return;
       }
+      const cats = window.GMRepo.categories();
       box.innerHTML = migBlock + '<ul class="record-list">' + records.map(r => {
         const d = r.savedAt ? new Date(r.savedAt).toLocaleString('zh-CN', { hour12: false }) : '';
         const title = r.title || r.questionId;
         const total = r.checklistTotal ? ' / ' + r.checklistTotal : '';
-        return `<li><span class="r-date">${esc(d)}</span>${esc(title)}
-          <span style="color:var(--ink-3);font-size:12.5px"> · 自检覆盖 ${r.covered || 0}${total} 条</span></li>`;
+        const q = window.GMRepo.questions().find(x => x.id === r.questionId);
+        const cat = q && cats.find(c => c.id === q.categoryId);
+        return `<li><span class="r-date">${esc(d)}</span>
+          <button class="r-title" data-nav="question" data-id="${esc(r.questionId)}">${esc(title)}</button>
+          ${cat ? `<span class="r-cat">${esc(cat.name)}</span>` : ''}
+          <span class="r-covered">自检覆盖 ${r.covered || 0}${total} 条</span></li>`;
       }).join('') + '</ul>';
     });
   }
@@ -503,7 +553,7 @@
       <section class="about-sec">
         <h2>它解决什么问题</h2>
         <p>校招群面的难点不是「题做得少」，而是拿到题没有系统的思维框架。这里不让你背标准答案，用「陪练做骨架、示范库做底座」：先只给题、分步追问、你自己写下思路，交卷之后才展开预置拆解与逐条对照，最后回到题型页看同类题。</p>
-        <p>目前收录 <strong>${qs.length}</strong> 道题、<strong>${cats.length}</strong> 类题型、<strong>${total}</strong> 条对照项；对照项按破题的五个框架阶段归拢，用于生成能力画像。所有拆解写死、可审校，没有会漂移的现场打分。</p>
+        <p>目前收录 <strong>${qs.length}</strong> 道题、<strong>${cats.length}</strong> 类题型、<strong>${total}</strong> 条对照项；每条对照项都标了框架阶段，交卷后的逐条对照里就能看到自己漏在哪一步，汇总起来就是能力画像。所有拆解写死、可审校，没有会漂移的现场打分。</p>
       </section>
 
       <section class="about-sec">
@@ -594,6 +644,22 @@
       : `<button class="acct-btn" data-nav="account">登录</button>`;
   }
 
+  /* 题库里标出「练过」：记录可能来自本机 localStorage 或云端，统一在需要时读一次 */
+  function loadPracticed() {
+    return window.GMRepo.getRecords().then(records => {
+      const map = {};
+      (records || []).forEach(r => {
+        if (!r.questionId) return;
+        const cur = map[r.questionId] || { count: 0, covered: 0 };
+        cur.count += 1;
+        cur.covered = Math.max(cur.covered, Number(r.covered) || 0);
+        map[r.questionId] = cur;
+      });
+      state.practiced = map;
+      if (['home', 'bank', 'category'].indexOf(state.view) !== -1) render();
+    }).catch(() => {});
+  }
+
   function loadStats(retry) {
     window.GMRepo.getStats()
       .then(s => { state.stats = s; if (state.view === 'analysis' || state.view === 'profile') render(); })
@@ -615,7 +681,8 @@
     const checked = [];
     Array.prototype.forEach.call(boxes, (b, i) => { if (b.checked) checked.push(i); });
     const n = checked.length;
-    line.innerHTML = '覆盖 <strong>' + n + '</strong> / ' + boxes.length + ' 条';
+    line.innerHTML = '覆盖 <strong>' + n + '</strong> / ' + boxes.length + ' 条' +
+      '<span class="cover-meter"><i style="width:' + (boxes.length ? Math.round(n / boxes.length * 100) : 0) + '%"></i></span>';
     window.GMRepo.updateCovered(n, checked);
     if (!state.online) {
       try {
@@ -696,6 +763,7 @@
           state.stats = null;            // 记录归属变了，统计与画像要重取
           render();
           fillRecords();
+          loadPracticed();
         })
         .catch(err => {
           state.migBusy = false;
@@ -734,10 +802,12 @@
       });
       state.submitted[q.id] = true;
       state.unlocked[q.id] = q.steps.length;
+      const prev = state.practiced[q.id] || { count: 0, covered: 0 };
+      state.practiced[q.id] = { count: prev.count + 1, covered: prev.covered };
       window.GMRepo.saveRecord({
         questionId: q.id, categoryId: q.categoryId,
         answers: state.answers[q.id], covered: 0, checked: []
-      });
+      }).then(loadPracticed).catch(() => {});
       render();
       scrollToEl($('.review'));
     }
@@ -788,6 +858,7 @@
       state.authNotice = '';
     }
     render();
+    loadPracticed();
   });
 
   /* 轻量全局提示：云端读写失败等场景，避免静默失败 */
@@ -821,5 +892,6 @@
     state.authError = authError || '';
     state.sessionExpired = false;
     render();
+    loadPracticed();
   });
 })();

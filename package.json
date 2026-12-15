@@ -1,6 +1,6 @@
 {
   "name": "group-interview-workbench",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "群面拆解台 — 开源、免费、非营利的产品岗校招群面练习项目",
   "license": "MIT",
   "keywords": ["群面", "无领导小组讨论", "校招", "产品经理", "产品运营", "open-source"],
@@ -13,6 +13,7 @@
     "expand:4": "node scripts/expand-bank-4.js && node scripts/sync-data.js && node scripts/tag-stages.js && node scripts/sync-data.js",
     "expand:5": "node scripts/expand-bank-5.js && node scripts/tag-stages.js && node scripts/sync-data.js",
     "expand:6": "node scripts/expand-bank-6.js && node scripts/tag-stages.js && node scripts/sync-data.js",
+    "expand:7": "node scripts/expand-bank-7.js && node scripts/tag-stages.js && node scripts/sync-data.js",
     "tag:stages": "node scripts/tag-stages.js && node scripts/sync-data.js",
     "sync": "node scripts/sync-data.js"
   }

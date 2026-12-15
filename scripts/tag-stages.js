@@ -65,8 +65,9 @@ const MAP = {
   d17: ['read','frame','frame','frame','core','support','support','close'],
   d18: ['read','frame','frame','core','support','support','close'],
   d19: ['read','frame','frame','core','support','support','close'],
+  d20: ['read','frame','frame','support','support','support','close'],
 
-  // 优先级排序类（64 条）
+  // 优先级排序类
   p1: ['frame','frame','read','core','close','close'],
   p2: ['frame','frame','read','frame','frame'],
   p3: ['frame','frame','frame','core','support','close','close'],
@@ -76,8 +77,9 @@ const MAP = {
   p7: ['read','frame','frame','core','support','support','support','close'],
   p8: ['read','frame','core','support','support','close','close'],
   p9: ['read','frame','frame','core','support','support','close'],
+  p10: ['read','read','frame','frame','core','support','close'],
 
-  // 两难辩论类（62 条）
+  // 两难辩论类
   m1: ['read','frame','support','support','close','close'],
   m2: ['read','read','frame','core','close','support'],
   m3: ['read','frame','support','support','close','close'],
@@ -87,8 +89,9 @@ const MAP = {
   m7: ['read','read','frame','core','support','support','close'],
   m8: ['read','frame','core','support','support','support','close'],
   m9: ['read','frame','frame','core','support','support','close'],
+  m10: ['read','read','frame','core','support','support','close'],
 
-  // 商业分析类（79 条）
+  // 商业分析类
   b1: ['frame','frame','support','support','support','close'],
   b2: ['read','frame','frame','core','close','support'],
   b3: ['frame','frame','support','support','core','support','close'],
@@ -99,10 +102,13 @@ const MAP = {
   b8: ['core','frame','frame','support','frame','core','close','core'],
   b9: ['read','frame','core','support','support','close','close'],
   b10: ['read','frame','frame','core','support','support','close'],
-  b11: ['read','frame','frame','core','support','support','close']
+  b11: ['read','frame','frame','core','support','support','close'],
+  b12: ['read','read','frame','support','core','support','close']
 };
 
-/* 设计 112 + 22 = 134；排序 57 + 7 = 64；辩论 55 + 7 = 62；商业 72 + 7 = 79。共 337 条。 */
+/* 第七轮后共 365 条：方案设计 140 / 排序 70 / 辩论 69 / 商业 86。
+   按框架阶段：read 61 / frame 94 / core 43 / support 105 / close 62。
+   数值以 node scripts/check-bank.js 的实际输出为准；这里只作人工复核提示。 */
 
 const bank = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const valid = new Set(STAGES.map(s => s.id));

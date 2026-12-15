@@ -1,5 +1,5 @@
 'use strict';
-/* 群面拆解台 — B 版后端服务（零依赖，Node 内置 http，v0.7.0 开源版）
+/* 群面拆解台 — B 版后端服务（零依赖，Node 内置 http，v0.8.0 开源版）
  * 同时承担：
  *   1) 静态资源托管（prototype/ 根目录）
  *   2) /api/v1 REST API（与 src/repository.js 的契约一一对应）
@@ -119,7 +119,7 @@ async function handleAPI(req, res, url) {
       sessionExpired: ctx.invalid,
       meta: {
         service: '群面拆解台 B 版后端',
-        version: '0.7.0',
+        version: '0.8.0',
         totalQuestions: bank.questions.length,
         totalCategories: bank.categories.length
       }
@@ -129,7 +129,7 @@ async function handleAPI(req, res, url) {
   if (pathname === API + '/health' && method === 'GET') {
     return sendJSON(res, 200, {
       ok: true,
-      version: '0.7.0',
+      version: '0.8.0',
       questions: store.bank().questions.length,
       users: auth.userCount(),
       records: store.records(1, ownerOf(ctx, url)).length
@@ -248,7 +248,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log('群面拆解台 B 版后端已启动（v0.7.0 开源版）');
+  console.log('群面拆解台 B 版后端已启动（v0.8.0 开源版）');
   console.log('  监听   ' + HOST + ':' + PORT);
   console.log('  页面   http://127.0.0.1:' + PORT + '/');
   console.log('  接口   http://127.0.0.1:' + PORT + API + '/bootstrap');
