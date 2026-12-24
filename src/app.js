@@ -1,4 +1,4 @@
-/* 群面拆解台 — 视图与状态（B 版 / v0.8.0 开源版）
+/* 群面拆解台 — 视图与状态（B 版 / v0.9.0 开源版）
  * 开源、免费、非营利：无付费墙、无订阅、无广告，不做 AI 现场打分点评。
  * 题库经 GMRepo 走 /api/v1；账号与云端练习记录经 GMRepo 走 WorkBuddy 云服务。
  * 登录后可把本机匿名时期的练习记录一键迁入云端（记录页入口，幂等可重试）。
@@ -97,7 +97,7 @@
       <div class="hero">
         <div class="hero-copy">
           <h1 class="hero-title">拿到一道题，<br>先自己拆，再对着看</h1>
-          <p class="hero-lead">群面不考标准答案，考的是你能不能在几分钟里给出一个别人愿意接着往下搭的框架。这里的每道题都先让你自己写思路，交卷之后才展开标准拆解和逐条对照。</p>
+          <p class="hero-lead">群面不考标准答案，考的是几分钟里搭出别人愿意接着往下做的框架。先自己写，交卷后才展开拆解与逐条对照。</p>
           <div class="hero-actions">
             <button class="btn btn-lg" data-nav="bank">从题库挑一道</button>
             <button class="btn btn-ghost btn-lg" data-nav="analysis">先看四类题怎么破</button>
@@ -138,26 +138,13 @@
       </div>
 
       <section class="how-to" aria-label="练习方式">
-        <h2 class="section-title">怎么练，三步</h2>
-        <div class="how-steps">
-          <div class="how-step">
-            <span class="how-no">01</span>
-            <h3>只给题，先自己写</h3>
-            <p>三步分步追问，逼你先交出自己的思路。交卷前不会露出拆解、对照项、翻车点和示范思路。</p>
-          </div>
-          <div class="how-step">
-            <span class="how-no">02</span>
-            <h3>交卷后逐条对照</h3>
-            <p>展开预置拆解，自己勾「哪些我覆盖到了」。不给分数、不判对错，只看思路缺在哪一步。</p>
-          </div>
-          <div class="how-step">
-            <span class="how-no">03</span>
-            <h3>回到题型，看薄弱点</h3>
-            <p>对照项按读题、立标准、给结论、撑论据、收敛五个阶段归拢，哪一步反复漏就先练哪一步。</p>
-          </div>
-        </div>
+        <h2 class="section-title">怎么练</h2>
+        <figure class="viz-figure">
+          <img class="viz-img" src="assets/viz-flow.svg" alt="练习闭环：只给题先自己写、交卷、逐条对照、看薄弱点" loading="lazy">
+          <figcaption class="viz-cap">交卷前不露拆解，交卷后自己勾覆盖；判断权始终在你手里。</figcaption>
+        </figure>
       </section>
-      <p class="source-note">题型划分参考牛客、人人都是产品经理、鸟哥笔记、B 站公开面经中的产品岗群面总结；聚焦产品经理 / 产品运营方向。</p>
+      <p class="source-note">题型据牛客、人人都是产品经理、鸟哥笔记、B 站公开面经归纳；聚焦产品经理 / 产品运营。</p>
     </div>`;
   }
 
@@ -223,7 +210,7 @@
     const roleHint = state.bankRole ? `（${roleName(state.bankRole)}，含通用题）` : '';
     return `<div class="main-inner">
       <h1 class="page-title">${qs.length} 道题，按题型归好</h1>
-      <p class="page-lead">题干、来源、所属题型与适配岗位一并列出。点任意一道直接进入陪练。</p>
+      <p class="page-lead">按题型与岗位筛，点任意一道直接开练。</p>
       <div class="bank-bar">
         <input class="bank-search" id="bankSearch" type="search" placeholder="搜索题干、关键词或出处" value="${esc(state.bankKeyword)}">
         <div class="chips">${chips.map(c => `<button class="chip ${state.bankFilter === c.id ? 'is-on' : ''}" data-action="filter" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>
@@ -231,7 +218,7 @@
       </div>
       <p class="bank-count" id="bankCount">当前 ${filtered.length} 道${roleHint}</p>
       <div id="bankList">${bankListHtml(filtered, cats)}</div>
-      <p class="source-note">所有题目均据公开面经 / 文章改写，非原文照抄；出处标注在每道题右侧。岗位标签用于练习时定向挑题，不代表企业招聘时的岗位划分。</p>
+      <p class="source-note">题目均据公开面经 / 文章改写，非原文照抄；出处见每题右侧。岗位标签仅用于定向挑题。</p>
     </div>`;
   }
 
@@ -265,9 +252,14 @@
   function renderAnalysis(stats, cats) {
     if (!stats) return `<div class="main-inner"><p class="empty">正在读取题库分析…</p></div>`;
     const rows = stats.byCategory || [];
+    const maxCount = Math.max.apply(null, rows.map(c => c.questionCount || 0).concat([1]));
     return `<div class="main-inner">
-      <h1 class="page-title">为什么按这 ${stats.totalCategories} 类分，以及每类该怎么破</h1>
-      <p class="page-lead">银行 / 公考常用的「开放・两难・排序・资源争夺・操作」五分类套不到产品岗上。产品岗高频题目集中在方案设计、优先级排序、两难辩论、商业分析四类，每类的考察点、破题口和翻车点完全不同，所以底座按这套来组织。题型之外，每道题另按适配岗位（产品经理 / 产品运营 / 通用）标注，可在题目总览定向筛选——岗位不改变破题框架，只决定先练哪一组题。</p>
+      <h1 class="page-title">四类题，四种破题口</h1>
+      <p class="page-lead">产品岗高频题集中在这四类，考察点、破题口与翻车点各不相同。岗位标签只决定先练哪一组题，不改变框架。</p>
+      <figure class="viz-figure">
+        <img class="viz-img" src="assets/viz-types.svg" alt="四类题型的破题口：方案设计定目标与约束，优先级排序先立标准，两难辩论选边给理由，商业分析拆指标找归因" loading="lazy">
+        <figcaption class="viz-cap">展开下方每一类，可看通用架构、常见翻车点与本类题目。</figcaption>
+      </figure>
 
       <div class="stat-grid">
         <div class="stat-cell"><span class="stat-n">${stats.totalCategories}</span><span class="stat-l">题型分类</span></div>
@@ -287,6 +279,7 @@
             </div>
             <div class="ab-meta">${c.questionCount} 道题 · ${c.checklistTotal} 条对照项${c.practiceCount ? ' · 练过 ' + c.practiceCount + ' 次' : ''}</div>
           </div>
+          <div class="ab-scale" aria-hidden="true"><i style="width:${Math.round((c.questionCount || 0) / maxCount * 100)}%"></i></div>
           <p class="ab-gist">${esc(c.gist)}</p>
           <div class="ab-grid">
             <div>
@@ -309,7 +302,7 @@
           </div>
         </section>`).join('')}
       </div>
-      <p class="source-note">分析框架为产品整理内容，仅作练习参考，不代表任何企业的评判标准。</p>
+      <p class="source-note">分析框架仅作练习参考，不代表任何企业的评判标准。</p>
     </div>`;
   }
 
@@ -515,12 +508,24 @@
     const rows = stats.byStage || [];
     const sample = stats.profileSample || 0;
     const legacy = stats.legacyRecords || 0;
+    const shortNames = { read: '读题', frame: '立标准', core: '给结论', support: '撑论据', close: '收敛' };
     return `<div class="main-inner">
       <h1 class="page-title">我的薄弱点</h1>
-      <p class="page-lead">把每次交卷后自己勾的对照项，按破题的五个阶段归拢。哪一步反复漏，就先练哪一步。这里不给分数，也不判对错——只看你自己勾过什么。</p>
+      <p class="page-lead">交卷后自己勾的对照项，按破题五阶段归拢。哪一步反复漏，就先练哪一步。</p>
       ${stats.offline ? '<p class="offline-note">当前是离线模式，练习数据未计入画像。</p>' : ''}
-      ${sample < 3 ? `<p class="profile-warn">目前只有 ${sample} 次带勾选明细的练习，样本太少，下面的比例仅供参考。多练几道题再回来看。</p>` : ''}
-      ${legacy ? `<p class="profile-warn">另有 ${legacy} 条较早的练习记录没有勾选明细，未计入画像（记录本身仍在）。</p>` : ''}
+      ${sample < 3 ? `<p class="profile-warn">目前只有 ${sample} 次带勾选明细的练习，样本太少，比例仅供参考。</p>` : ''}
+      ${legacy ? `<p class="profile-warn">另有 ${legacy} 条较早记录没有勾选明细，未计入画像（记录仍在）。</p>` : ''}
+      <div class="pf-overview" aria-label="五阶段覆盖概览">
+        ${rows.map(r => {
+          const pct = r.total ? Math.round(r.covered / r.total * 100) : 0;
+          return `<div class="pf-ov ${r.id === stats.weakestStage ? 'is-weak' : ''}">
+            <span class="pf-ov-pct">${r.total ? pct + '%' : '—'}</span>
+            <div class="pf-ov-col"><i style="height:${Math.max(pct, 3)}%"></i></div>
+            <span class="pf-ov-no">${esc(r.no)}</span>
+            <span class="pf-ov-name">${esc(shortNames[r.id] || (r.name || '').slice(0, 2))}</span>
+          </div>`;
+        }).join('')}
+      </div>
       <div class="profile-list">
         ${rows.map(r => {
           const pct = r.total ? Math.round(r.covered / r.total * 100) : 0;
@@ -538,22 +543,41 @@
         }).join('')}
       </div>
       ${!sample ? '<div class="end-row"><button class="btn" data-nav="bank">去题库挑一道</button></div>' : ''}
-      <p class="source-note">比例 = 这一阶段勾中的对照项 / 这一阶段遇到过的对照项。只统计交卷后自己勾过的记录，早期无明细的记录不计入。</p>
+      <p class="source-note">比例 = 勾中的对照项 / 遇到过的对照项；早期无明细的记录不计入。</p>
     </div>`;
   }
 
   /* ---------- 关于 / 开源 ---------- */
   function renderAbout(cats, qs) {
     const total = qs.reduce((s, q) => s + (q.checklist || []).length, 0);
+    const repo = 'https://github.com/mczhenzhen-a11y/group-interview-lab';
+    const docList = [
+      ['01', 'README.md', '快速开始、目录结构与部署形态', 'README.md'],
+      ['02', 'PORTFOLIO.md', '项目档案：数据范围、工作流、交付物与复盘', 'PORTFOLIO.md'],
+      ['03', 'PRODUCT.md', '用户、题型、五阶段与关键设计取舍', 'docs/PRODUCT.md'],
+      ['04', 'ARCHITECTURE.md', '分层、接口、三种部署形态与云通道', 'docs/ARCHITECTURE.md'],
+      ['05', 'OPC.md', '一人公司式开源项目的生产与维护方式', 'docs/OPC.md'],
+      ['06', 'CONTRIBUTING.md', '加题流程、字段规范与内容原则', 'CONTRIBUTING.md'],
+      ['07', 'CHANGELOG.md', '版本沿革与版本约定', 'CHANGELOG.md'],
+      ['08', 'ROADMAP.md', '近期可做、长期方向与明确不做', 'ROADMAP.md']
+    ];
+    const docLinks = docList.map(([no, name, desc, path]) =>
+      `<a class="about-doc" href="${repo}/blob/main/${path}" target="_blank" rel="noopener noreferrer">` +
+      `<span class="doc-no">${no}</span><span class="doc-name">${name}</span>` +
+      `<span class="doc-desc">${desc}</span></a>`).join('');
     return `<div class="main-inner about-wrap">
       <h1 class="page-title">关于这个开源项目</h1>
       <p class="page-lead">群面拆解台是一个开源、免费、非营利的产品岗校招群面练习项目。没有付费墙、没有订阅、没有广告，也不做 AI 现场打分点评。</p>
       <div class="about-badge">代码 MIT · 内容 CC BY-SA 4.0</div>
+      <span class="about-ver">v0.9.0 · ${qs.length} 题 / ${total} 条对照项</span>
 
       <section class="about-sec">
         <h2>它解决什么问题</h2>
-        <p>校招群面的难点不是「题做得少」，而是拿到题没有系统的思维框架。这里不让你背标准答案，用「陪练做骨架、示范库做底座」：先只给题、分步追问、你自己写下思路，交卷之后才展开预置拆解与逐条对照，最后回到题型页看同类题。</p>
-        <p>目前收录 <strong>${qs.length}</strong> 道题、<strong>${cats.length}</strong> 类题型、<strong>${total}</strong> 条对照项；每条对照项都标了框架阶段，交卷后的逐条对照里就能看到自己漏在哪一步，汇总起来就是能力画像。所有拆解写死、可审校，没有会漂移的现场打分。</p>
+        <p>难点不是题做得少，而是拿到题没有框架。先自己写，交卷后才展开预置拆解与逐条对照；拆解写死、可审校，没有会漂移的现场打分。</p>
+        <figure class="viz-figure">
+          <img class="viz-img" src="assets/viz-stages.svg" alt="破题五阶段：读题、立标准、给结论、撑论据、收敛" loading="lazy">
+          <figcaption class="viz-cap">${qs.length} 题 · ${cats.length} 类题型 · ${total} 条对照项，每条都标了框架阶段。</figcaption>
+        </figure>
       </section>
 
       <section class="about-sec">
@@ -566,35 +590,50 @@
       </section>
 
       <section class="about-sec">
+        <h2>一个人怎么做出来的</h2>
+        <p>按 <strong>OPC（One Person Company，一人公司）</strong> 方式维护：1 人 + AI 辅助 + 自动化脚本 + 开源协作，把资料归纳、题库扩写、体检、部署与文档做成可复现、可交接的流水线。OPC 是生产方式，不是收费理由。</p>
+        <figure class="viz-figure">
+          <img class="viz-img" src="assets/viz-opc.svg" alt="OPC 四层结构：内容资产、生产流水线、产品与交付、治理与协作" loading="lazy">
+          <figcaption class="viz-cap">入库内容都经人工审校；CI 每次提交跑语法、题库体检与离线兜底一致性。</figcaption>
+        </figure>
+      </section>
+
+      <section class="about-sec">
+        <h2>项目档案与文档</h2>
+        <p>项目全貌看 <code>PORTFOLIO.md</code>，技术实现看 <code>ARCHITECTURE.md</code>，全部文档在公开仓库可复核。</p>
+        <div class="about-docs">${docLinks}</div>
+        <p class="about-docs-note">另有 <code>SECURITY.md</code>（密钥与隐私素材）、<code>CODE_OF_CONDUCT.md</code>（协作约定）、<code>docs/README.md</code>（完整文档索引）。</p>
+      </section>
+
+      <section class="about-sec">
         <h2>怎么贡献</h2>
-        <p>补题、修错、改文案都欢迎。加一道题的流程：改题库真源 → 给新对照项打框架阶段标签 → 同步离线兜底 → 跑体检。字段规范与内容原则见仓库的 <code>CONTRIBUTING.md</code>。</p>
-        <p>内容原则：不编造题目、链接与企业名；面经里的企业标注一律视为作者自述，不宣称是企业官方真题；题干改写不照抄；逐题标注出处与证据强度。</p>
+        <p>补题、修错、改文案都欢迎：改真源 → 打阶段标签 → 同步兜底 → 跑体检。字段规范与内容原则见 <code>CONTRIBUTING.md</code>；不编造题目、链接与企业名，题干改写不照抄，逐题标注出处与证据强度。</p>
       </section>
 
       <section class="about-sec">
         <h2>明确不做的事</h2>
-        <ul class="about-list">
-          <li>不收费、不搞订阅、不做校招季通行证、不做按校按届授权。</li>
-          <li>不接广告，不做按次 AI 打分点评，不承诺「包过」。</li>
-          <li>不做虚拟队友、计时模拟和打分报告——练的是拆题与表达结构。</li>
-        </ul>
+        <div class="no-tags">
+          <span>不收费</span><span>不订阅</span><span>不做通行证</span><span>不按校授权</span>
+          <span>不接广告</span><span>不做 AI 打分</span><span>不承诺包过</span>
+          <span>不做虚拟队友</span><span>不做计时模拟</span><span>不做打分报告</span>
+        </div>
       </section>
 
       <section class="about-sec">
         <h2>数据与隐私</h2>
-        <p>不登录也能完整练习，匿名记录按设备单独保存。登录由平台托管，本产品不保存你的密码，也不需要你提供 AppID / Secret；登录后的练习记录存在云端、按本人隔离，换设备可读，还能把本机匿名历史一键迁云。</p>
+        <p>匿名可完整练习，记录按设备隔离；登录凭据由平台托管，云端记录按本人隔离、换设备可读，本机匿名历史可一键迁云。</p>
       </section>
 
       <section class="about-sec">
         <h2>本地运行</h2>
-        <p>零依赖、无构建步骤：<code>npm start</code> 起本地服务，<code>npm run check</code> 体检题库。完整目录说明见 <code>README.md</code>。</p>
+        <p>零依赖、无构建：<code>npm start</code> 起服务，<code>npm run check</code> 体检题库。目录说明见 <code>README.md</code>。</p>
       </section>
 
       <div class="end-row">
         <button class="btn" data-nav="bank">去题库挑一道</button>
         <button class="btn btn-ghost" data-nav="home">回题型地图</button>
       </div>
-      <p class="source-note">本页数字随题库自动更新；许可证全文见仓库 LICENSE，贡献说明见 CONTRIBUTING.md。</p>
+      <p class="source-note">本页数字随题库自动更新；许可证见 LICENSE，完整文档索引见 docs/README.md。</p>
     </div>`;
   }
 

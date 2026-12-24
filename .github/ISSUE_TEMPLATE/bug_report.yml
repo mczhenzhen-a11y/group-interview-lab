@@ -1,0 +1,63 @@
+name: 缺陷报告
+description: 页面、题库或流程出了问题，附可复核的依据
+title: "[缺陷] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先看 [README](https://github.com/mczhenzhen-a11y/group-interview-lab#readme) 的部署形态说明。
+        GitHub Pages 域名下云登录与跨设备同步不可用，属于设计内降级，不是缺陷。
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 期望是什么，实际是什么
+      placeholder: 例如：交卷后对照卡没有渲染 / 题库筛选结果不对
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 越具体越好
+      placeholder: |
+        1. 打开 #/question/xxx
+        2. 完成三步追问并交卷
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: 位置
+      description: 题 id / 页面 hash / 字段名
+      placeholder: "#/question/d20 或 src/app.js 的 renderReview"
+    validations:
+      required: false
+  - type: dropdown
+    id: deploy
+    attributes:
+      label: 部署形态
+      options:
+        - GitHub Pages 静态站点
+        - 本地 Node 服务（npm start）
+        - 平台发布域名（workbuddy.host）
+        - 其它 / 不确定
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      description: 浏览器与视口宽度
+      placeholder: "Chrome 131 / 390px"
+    validations:
+      required: false
+  - type: textarea
+    id: console
+    attributes:
+      label: 控制台报错
+      description: 有则贴文本，不要贴密钥或他人个人信息
+    validations:
+      required: false

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" width="1200" height="240" role="img" aria-label="破题五阶段：读题、立标准、给结论、撑论据、收敛">
+  <title>破题五阶段</title>
+  <rect width="1200" height="240" fill="#fbfcfc"/>
+  <g stroke="#d9dfe3" stroke-width="1" fill="none">
+    <path d="M110 100H1090"/>
+  </g>
+  <g stroke="#224a68" stroke-width="1.5" fill="#fbfcfc">
+    <circle cx="110" cy="100" r="24"/><circle cx="355" cy="100" r="24"/>
+    <circle cx="600" cy="100" r="24"/><circle cx="845" cy="100" r="24"/>
+    <circle cx="1090" cy="100" r="24"/>
+  </g>
+  <g font-family="ui-monospace, Consolas, monospace" font-size="17" fill="#224a68" text-anchor="middle">
+    <text x="110" y="106">01</text><text x="355" y="106">02</text><text x="600" y="106">03</text>
+    <text x="845" y="106">04</text><text x="1090" y="106">05</text>
+  </g>
+  <g font-family="Georgia, 'Songti SC', 'SimSun', serif" font-size="27" fill="#22435c" text-anchor="middle">
+    <text x="110" y="164">读题</text><text x="355" y="164">立标准</text><text x="600" y="164">给结论</text>
+    <text x="845" y="164">撑论据</text><text x="1090" y="164">收敛</text>
+  </g>
+  <g font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="18" fill="#6b7780" text-anchor="middle">
+    <text x="110" y="198">锁定交付物</text><text x="355" y="198">拆维度</text><text x="600" y="198">给判断</text>
+    <text x="845" y="198">方案与验证</text><text x="1090" y="198">取舍回扣</text>
+  </g>
+  <g stroke="#b23d2b" stroke-width="3" fill="none">
+    <path d="M40 220H1160"/>
+  </g>
+  <text x="40" y="40" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="18" fill="#9aa4ab">对照项按这五段归拢，交卷后的逐条自检汇总成能力画像</text>
+</svg>

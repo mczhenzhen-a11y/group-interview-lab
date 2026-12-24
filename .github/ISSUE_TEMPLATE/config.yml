@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 先看文档与贡献指南
+    url: https://github.com/mczhenzhen-a11y/group-interview-lab#readme
+    about: 快速开始、字段规范、内容原则与项目文档索引
+  - name: 想补一道题
+    url: https://github.com/mczhenzhen-a11y/group-interview-lab/blob/main/CONTRIBUTING.md
+    about: 加题流程、字段要求、内容原则与提交前自检
+  - name: 项目档案与路线图
+    url: https://github.com/mczhenzhen-a11y/group-interview-lab/blob/main/PORTFOLIO.md
+    about: 数据范围、工作流、交付物、已知限制与明确不做的事

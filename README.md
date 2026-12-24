@@ -5,6 +5,7 @@
 > **开源 · 免费 · 非营利**
 > 没有付费墙、没有订阅 / 通行证、没有按校按届授权、不接广告、不做按次 AI 打分点评、不承诺「包过」。
 > 代码 MIT，题库与拆解内容（原创改写部分）CC BY-SA 4.0，详见 [LICENSE](LICENSE)。
+> 按 OPC（One Person Company，一人公司）方式维护：AI 辅助 + 自动化脚本 + 开源协作，见 [docs/OPC.md](docs/OPC.md)。
 
 ---
 
@@ -35,6 +36,7 @@ npm run check      # 题库体检（字段、出处、题型归属、阶段标�
 ```
 
 服务同时托管静态页面与 `/api/v1` REST 接口；监听 `PORT` 环境变量，绑定 `0.0.0.0`，适合直接部署到单端口容器 / PaaS。
+push 或 PR 时 `.github/workflows/ci.yml` 会自动跑 JS 语法检查、题库体检与离线兜底一致性，不需要本地安装任何依赖。
 
 ---
 
@@ -44,6 +46,7 @@ npm run check      # 题库体检（字段、出处、题型归属、阶段标�
 prototype/
 ├── index.html                 前端入口（云 SDK 与公开配置在这里初始化）
 ├── assets/styles.css          视觉：一张被红笔批注过的拆题草稿
+├── assets/viz-*.svg           4 张站内信息图（练习闭环 / 题型破题口 / 五阶段 / OPC 四层）
 ├── src/
 │   ├── app.js                 Hash 路由、状态机、各视图渲染、交卷流程
 │   ├── repository.js          数据访问层：题库 /api/v1 + 离线兜底 + 云账号与记录
@@ -60,6 +63,13 @@ prototype/
 │   ├── check-bank.js          题库体检
 │   ├── tag-stages.js          给对照项打「框架阶段」标签（显式映射，幂等）
 │   └── expand-bank*.js        历次扩题脚本（可复核的素材与改写留档）
+├── docs/                      产品说明、技术架构、OPC 实践说明与文档索引
+├── .github/                   issue / PR 模板、CI 与 Pages 工作流
+├── PORTFOLIO.md               作品集式项目档案（数据范围、工作流、交付物、复盘）
+├── CODE_OF_CONDUCT.md         协作约定
+├── SECURITY.md                密钥、隐私素材与报告方式
+├── CHANGELOG.md               版本沿革
+├── ROADMAP.md                 近期可做、长期方向与明确不做的事
 ├── LICENSE
 ├── README.md
 └── CONTRIBUTING.md
@@ -143,6 +153,25 @@ git push -u origin main
 `src/repository.js` 的 `cloudUsable()` 会检测当前域名，不一致时显式关闭云通道并给出提示，
 匿名练习完全不受影响。若需要跨设备同步，请部署 `node server/index.js` 并配套自己的云服务，
 或直接使用上面平台分配的发布域名。
+
+---
+
+## 项目文档与治理
+
+项目按 [OPC 方式](docs/OPC.md) 维护：一个人借助 AI 辅助、自动化脚本与开源协作网络完成资料归纳、题库扩写、体检、部署与文档，重点是把流程做成可复现、可审校、可交接的系统，而不是堆生成结果。完整的项目全貌、数据边界与已知限制见 [PORTFOLIO.md](PORTFOLIO.md)。
+
+| 想了解 | 看 |
+|---|---|
+| 文档总索引 | [docs/README.md](docs/README.md) |
+| 用户、题型、五阶段、为什么不做 AI 打分 | [docs/PRODUCT.md](docs/PRODUCT.md) |
+| 分层、API、三种部署形态、云通道与隐私 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| 版本沿革与版本约定 | [CHANGELOG.md](CHANGELOG.md) |
+| 做什么 / 不做什么 | [ROADMAP.md](ROADMAP.md) |
+| 加题流程、字段规范、内容原则 | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| 协作约定 / 密钥与隐私素材 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) |
+| 许可与非商业化声明 | [LICENSE](LICENSE) |
+
+站内顶栏的「关于开源」（`#/about`）与这些文档对齐，题数、对照项数随题库自动更新。
 
 ---
 

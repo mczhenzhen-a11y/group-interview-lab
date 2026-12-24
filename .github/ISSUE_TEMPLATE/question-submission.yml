@@ -1,0 +1,77 @@
+name: 题目投稿
+description: 提供一条公开线索或一道改写好的题目，供人工复核后入库
+title: "[题目] "
+labels: ["content"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        投稿不等于直接入库。所有题目需经人工审校、改写、打标与体检，见
+        [CONTRIBUTING.md](https://github.com/mczhenzhen-a11y/group-interview-lab/blob/main/CONTRIBUTING.md)。
+        请勿提交付费课程内容、未授权内部资料或任何人的个人信息。
+  - type: dropdown
+    id: source_type
+    attributes:
+      label: 线索来源类型
+      options:
+        - 公开面经 / 复盘
+        - 公开专栏 / 文章
+        - 公开讨论区 / 整理文档
+        - 公开视频标题 / 发布时间信息
+        - 本人整理且允许公开的内容
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 出处与改写说明
+      description: 写清出处、可取到的信息与改写方式；不要编造链接或企业名
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: 证据强度自评
+      options:
+        - 强（可核对的公开原文）
+        - 中（公开整理 / 转述）
+        - 弱（仅标题 / 来源过弱）
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 建议题型
+      options:
+        - design 方案设计
+        - priority 优先级排序
+        - dilemma 两难辩论
+        - biz 商业分析
+        - 不确定，请维护者判断
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: 题干草案
+      description: 改写后的题面，不要照抄原文；面经里的企业标注视为作者自述
+    validations:
+      required: true
+  - type: textarea
+    id: dimension
+    attributes:
+      label: 这道题补了什么训练维度
+      description: 尽量说明与现有 52 道题不重复的地方；不确定可留空
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 素材来自公开资料，题干已改写、不照抄原文
+          required: true
+        - label: 没有贴他人隐私、内部资料、付费课程内容或凭据
+          required: true
+        - label: 了解内容按 CC BY-SA 4.0（原创改写部分）提供，原始素材权利归各自作者
+          required: true

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="练习闭环：只给题先自己写、交卷、逐条对照、看薄弱点">
+  <title>练习闭环</title>
+  <rect width="1200" height="300" fill="#fbfcfc"/>
+  <g stroke="#d9dfe3" stroke-width="1" fill="none">
+    <path d="M50 105H1150" stroke-dasharray="4 6"/>
+  </g>
+  <g font-family="ui-monospace, Consolas, monospace" font-size="19" fill="#b23d2b">
+    <text x="50" y="42">01</text><text x="335" y="42">02</text><text x="620" y="42">03</text><text x="905" y="42">04</text>
+  </g>
+  <g stroke="#224a68" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(50 62)">
+      <rect x="62" y="0" width="118" height="86" rx="3"/>
+      <path d="M78 26h86M78 44h86M78 62h54"/>
+    </g>
+    <g transform="translate(335 62)">
+      <path d="M68 0h112v72H68z" fill="#fbfcfc"/>
+      <path d="M180 0v22h-22" fill="#fbfcfc"/>
+      <path d="M92 44h62"/>
+      <path d="M138 30l16 14-16 14"/>
+    </g>
+    <g transform="translate(620 62)">
+      <path d="M66 8h112v76H66z"/>
+      <path d="M82 28l8 8 14-16M82 54l8 8 14-16"/>
+      <path d="M116 30h48M116 56h48"/>
+    </g>
+    <g transform="translate(905 62)" stroke="#b23d2b">
+      <path d="M62 70V24h24M98 70V40h24M134 70V10h24"/>
+      <path d="M56 78h120"/>
+    </g>
+  </g>
+  <g font-family="Georgia, 'Songti SC', 'SimSun', serif" font-size="27" fill="#22435c">
+    <text x="50" y="196">只给题，先自己写</text>
+    <text x="335" y="196">交卷</text>
+    <text x="620" y="196">逐条对照</text>
+    <text x="905" y="196">看薄弱点</text>
+  </g>
+  <g font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="19" fill="#6b7780">
+    <text x="50" y="234">三步追问 · 不露答案</text>
+    <text x="335" y="234">写完才算数</text>
+    <text x="620" y="234">自己勾覆盖 N 条</text>
+    <text x="905" y="234">按五阶段归拢</text>
+  </g>
+  <g stroke="#224a68" stroke-width="1.6" fill="#fbfcfc">
+    <path d="M296 99l10 6-10 6"/>
+    <path d="M581 99l10 6-10 6"/>
+    <path d="M866 99l10 6-10 6"/>
+  </g>
+  <text x="50" y="282" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="17" fill="#9aa4ab">预置拆解写死、可审校 · 不给分数、不判对错</text>
+</svg>
