@@ -25,6 +25,7 @@
 |---|---|
 | 许可、素材权利、非商业化声明 | [LICENSE](../LICENSE) |
 | 版本沿革 | [CHANGELOG.md](../CHANGELOG.md) |
+| v0.10.0 改动细节（笔记本答题底板、左右对照） | [RELEASE-v0.10.0.md](RELEASE-v0.10.0.md) |
 | 做什么 / 不做什么 | [ROADMAP.md](../ROADMAP.md) |
 | 协作约定 | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) |
 | 密钥、隐私素材与报告方式 | [SECURITY.md](../SECURITY.md) |

@@ -166,6 +166,7 @@ git push -u origin main
 | 用户、题型、五阶段、为什么不做 AI 打分 | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | 分层、API、三种部署形态、云通道与隐私 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | 版本沿革与版本约定 | [CHANGELOG.md](CHANGELOG.md) |
+| v0.10.0 呈现层改动说明 | [docs/RELEASE-v0.10.0.md](docs/RELEASE-v0.10.0.md) |
 | 做什么 / 不做什么 | [ROADMAP.md](ROADMAP.md) |
 | 加题流程、字段规范、内容原则 | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 协作约定 / 密钥与隐私素材 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) |
