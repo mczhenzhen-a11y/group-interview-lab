@@ -1,4 +1,4 @@
-/* 群面拆解台 — 视图与状态（B 版 / v0.9.1 开源版）
+/* 群面拆解台 — 视图与状态（B 版 / v0.10.0 开源版）
  * 开源、免费、非营利：无付费墙、无订阅、无广告，不做 AI 现场打分点评。
  * 题库经 GMRepo 走 /api/v1；账号与云端练习记录经 GMRepo 走 WorkBuddy 云服务。
  * 登录后可把本机匿名时期的练习记录一键迁入云端（记录页入口，幂等可重试）。
@@ -384,7 +384,10 @@
         <div class="step-nodes">${stepNodes}</div>
         <span class="step-txt">第 ${Math.min(unlocked, q.steps.length)} / ${q.steps.length} 问${submitted ? ' · 已交卷' : ' · 写完一问再展开下一问'}</span>
       </div>
-      <div id="asks">${askHtml}</div>
+      <div class="ask-paper" id="asks">
+        <div class="ask-paper-cap"><span>拆题草稿</span><span>共 ${q.steps.length} 问 · 只写自己的思路</span></div>
+        ${askHtml}
+      </div>
       ${submitRow}
       ${submitted ? renderReview(q, answers) : ''}
       <p class="source-note">题目据公开面经改写，非原文照抄；拆解与对照卡为本产品整理内容，仅作练习参考。</p>
@@ -397,13 +400,18 @@
       <p class="ai-a ${answers[i] ? '' : 'ai-empty'}">${answers[i] ? esc(answers[i]) : '（这一问没有写）'}</p>
     </div>`).join('');
     return `<div class="reveal">
-      <div class="answer-card">
-        <h2 class="stage-label">你刚才写的<span class="sl-note">留在这里，方便和标准拆解逐条比</span></h2>
-        <div class="answer-body">${answerHtml}</div>
-      </div>
-      <div class="review">
-        <div class="review-head"><h2 class="review-title">对照卡</h2>
-          <span class="review-sub">${esc(q.reference.type)} · 预置内容，不随作答变化</span></div>
+      <div class="compare">
+        <div class="compare-col compare-mine">
+          <div class="compare-sticky">
+            <div class="compare-head"><span class="compare-tag">我的思路</span><span class="compare-note">交卷前写下的，原样保留</span></div>
+            <div class="answer-body">${answerHtml}</div>
+            <div class="compare-score"><span>对照右侧，逐条自检</span><span>覆盖 <strong id="mineScore">0</strong> / ${q.checklist.length} 条</span></div>
+          </div>
+        </div>
+        <div class="compare-col compare-ref">
+          <div class="review">
+            <div class="review-head"><h2 class="review-title">对照卡</h2>
+              <span class="review-sub">${esc(q.reference.type)} · 预置内容，不随作答变化</span></div>
         <div class="review-block"><h3 class="review-block-title">题目埋了哪些限制</h3>
           <p class="review-text" style="font-size:13px;color:var(--ink-3)">读题时该圈出来的硬约束。先对一遍，再看自己的思路有没有踩空。</p>
           <ul class="constraint-list">${q.constraints.map((c, i) => `<li><span class="c-no">${String(i + 1).padStart(2, '0')}</span><span>${esc(c)}</span></li>`).join('')}</ul>
@@ -427,6 +435,8 @@
           <ul class="trap-list">${q.traps.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
         <div class="review-block"><h3 class="review-block-title">一句示范思路</h3>
           <div class="sample-box">${esc(q.reference.sample)}</div></div>
+          </div>
+        </div>
       </div>
       <div class="end-row">
         <button class="btn btn-ghost" data-nav="category" data-id="${q.categoryId}">回到题型页</button>
@@ -590,7 +600,7 @@
       <h1 class="page-title">关于这个开源项目</h1>
       <p class="page-lead">群面拆解台是一个开源、免费、非营利的产品岗校招群面练习项目。没有付费墙、没有订阅、没有广告，也不做 AI 现场打分点评。</p>
       <div class="about-badge">代码 MIT · 内容 CC BY-SA 4.0</div>
-      <span class="about-ver">v0.9.1 · ${qs.length} 题 / ${total} 条对照项</span>
+      <span class="about-ver">v0.10.0 · ${qs.length} 题 / ${total} 条对照项</span>
 
       <section class="about-sec">
         <h2>它解决什么问题</h2>
@@ -743,6 +753,8 @@
     const n = checked.length;
     line.innerHTML = '覆盖 <strong>' + n + '</strong> / ' + boxes.length + ' 条' +
       '<span class="cover-meter"><i style="width:' + (boxes.length ? Math.round(n / boxes.length * 100) : 0) + '%"></i></span>';
+    const mine = $('#mineScore');
+    if (mine) mine.textContent = String(n);
     window.GMRepo.updateCovered(n, checked);
     if (!state.online) {
       try {
