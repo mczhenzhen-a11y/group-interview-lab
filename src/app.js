@@ -1,4 +1,4 @@
-/* 群面拆解台 — 视图与状态（B 版 / v0.9.0 开源版）
+/* 群面拆解台 — 视图与状态（B 版 / v0.9.1 开源版）
  * 开源、免费、非营利：无付费墙、无订阅、无广告，不做 AI 现场打分点评。
  * 题库经 GMRepo 走 /api/v1；账号与云端练习记录经 GMRepo 走 WorkBuddy 云服务。
  * 登录后可把本机匿名时期的练习记录一键迁入云端（记录页入口，幂等可重试）。
@@ -148,6 +148,27 @@
     </div>`;
   }
 
+  /* 「框架参考」长文默认收纳，点击展开；展开后按轮次分条，避免一整堵文字 */
+  function sourceNoteHtml(note) {
+    return String(note || '').split('；').map(s => s.trim()).filter(Boolean).map(seg => {
+      // 「第 N 轮补充（…）：」这类前缀内部也带冒号，优先取右括号后的那个
+      const bracket = seg.indexOf('）：');
+      const i = bracket >= 0 && bracket <= 40 ? bracket + 1 : seg.indexOf('：');
+      if (i > 0 && i <= 40) {
+        return `<p class="ref-seg"><span class="ref-tag">${esc(seg.slice(0, i))}</span>${esc(seg.slice(i + 1))}</p>`;
+      }
+      return `<p>${esc(seg)}</p>`;
+    }).join('');
+  }
+
+  function refFold(note, label) {
+    if (!note) return '';
+    return `<details class="ref-fold">
+      <summary><span class="ref-fold-label">${esc(label)}</span><span class="ref-fold-hint" aria-hidden="true"></span></summary>
+      <div class="ref-fold-body">${sourceNoteHtml(note)}</div>
+    </details>`;
+  }
+
   /* ---------- 题型页（示范库底座） ---------- */
   function renderCategory(cat, qs) {
     const list = qs.filter(q => q.categoryId === cat.id);
@@ -165,7 +186,7 @@
         <div>
           <h2 class="section-title">这类题常见的翻车点</h2>
           <ul class="plain-list">${cat.pitfalls.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-          <p class="source-note" style="margin-top:22px">${esc(cat.sourceNote)}</p>
+          ${refFold(cat.sourceNote, '框架参考与素材来源')}
         </div>
       </div>
       <div class="q-list">
@@ -297,9 +318,9 @@
             <div>
               <h3 class="ab-h">本类题目</h3>
               <ul class="ab-qs">${(c.questions || []).map(q => `<li><button data-nav="question" data-id="${q.id}">${esc(q.title)}</button></li>`).join('')}</ul>
-              ${c.sourceNote ? `<details class="ab-src"><summary>本类题目的素材来源（${c.questionCount} 道，均据公开来源改写）</summary><p>${esc(c.sourceNote)}</p></details>` : ''}
             </div>
           </div>
+          ${refFold(c.sourceNote, '框架参考与素材来源')}
         </section>`).join('')}
       </div>
       <p class="source-note">分析框架仅作练习参考，不代表任何企业的评判标准。</p>
@@ -569,7 +590,7 @@
       <h1 class="page-title">关于这个开源项目</h1>
       <p class="page-lead">群面拆解台是一个开源、免费、非营利的产品岗校招群面练习项目。没有付费墙、没有订阅、没有广告，也不做 AI 现场打分点评。</p>
       <div class="about-badge">代码 MIT · 内容 CC BY-SA 4.0</div>
-      <span class="about-ver">v0.9.0 · ${qs.length} 题 / ${total} 条对照项</span>
+      <span class="about-ver">v0.9.1 · ${qs.length} 题 / ${total} 条对照项</span>
 
       <section class="about-sec">
         <h2>它解决什么问题</h2>
