@@ -1,4 +1,4 @@
-/* 群面拆解台 — 视图与状态（B 版 / v0.11.0 开源版）
+/* 群面拆解台 — 视图与状态（B 版 / v0.11.1 开源版）
  * 开源、免费、非营利：无付费墙、无订阅、无广告，不做 AI 现场打分点评。
  * 题库经 GMRepo 走 /api/v1；账号与云端练习记录经 GMRepo 走 WorkBuddy 云服务。
  * 登录后可把本机匿名时期的练习记录一键迁入云端（记录页入口，幂等可重试）。
@@ -673,7 +673,7 @@
       <h1 class="page-title">关于这个开源项目</h1>
       <p class="page-lead">群面拆解台是一个开源、免费、非营利的产品岗校招群面练习项目。没有付费墙、没有订阅、没有广告，也不做 AI 现场打分点评。</p>
       <div class="about-badge">代码 MIT · 内容 CC BY-SA 4.0</div>
-      <span class="about-ver">v0.11.0 · ${qs.length} 题 / ${total} 条对照项</span>
+      <span class="about-ver">v0.11.1 · ${qs.length} 题 / ${total} 条对照项</span>
 
       <section class="about-sec">
         <h2>它解决什么问题</h2>
