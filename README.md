@@ -167,6 +167,8 @@ git push -u origin main
 | 分层、API、三种部署形态、云通道与隐私 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | 版本沿革与版本约定 | [CHANGELOG.md](CHANGELOG.md) |
 | v0.10.0 呈现层改动说明 | [docs/RELEASE-v0.10.0.md](docs/RELEASE-v0.10.0.md) |
+| OPC 创新设计报告 | [docs/OPC-INNOVATION-REPORT.md](docs/OPC-INNOVATION-REPORT.md) |
+| 评审视频策划与分镜脚本 | [docs/REVIEW-VIDEO-SCRIPT.md](docs/REVIEW-VIDEO-SCRIPT.md) |
 | 做什么 / 不做什么 | [ROADMAP.md](ROADMAP.md) |
 | 加题流程、字段规范、内容原则 | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 协作约定 / 密钥与隐私素材 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) |

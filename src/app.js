@@ -1,4 +1,4 @@
-/* 群面拆解台 — 视图与状态（B 版 / v0.10.0 开源版）
+/* 群面拆解台 — 视图与状态（B 版 / v0.11.0 开源版）
  * 开源、免费、非营利：无付费墙、无订阅、无广告，不做 AI 现场打分点评。
  * 题库经 GMRepo 走 /api/v1；账号与云端练习记录经 GMRepo 走 WorkBuddy 云服务。
  * 登录后可把本机匿名时期的练习记录一键迁入云端（记录页入口，幂等可重试）。
@@ -91,60 +91,133 @@
     </aside>`;
   }
 
-  /* ---------- 首页：一张被批注过的草稿 ---------- */
-  function renderHome(cats, qs) {
-    return `<div class="main-inner">
-      <div class="hero">
-        <div class="hero-copy">
-          <h1 class="hero-title">拿到一道题，<br>先自己拆，再对着看</h1>
-          <p class="hero-lead">群面不考标准答案，考的是几分钟里搭出别人愿意接着往下做的框架。先自己写，交卷后才展开拆解与逐条对照。</p>
-          <div class="hero-actions">
-            <button class="btn btn-lg" data-nav="bank">从题库挑一道</button>
-            <button class="btn btn-ghost btn-lg" data-nav="analysis">先看四类题怎么破</button>
-          </div>
-          <p class="hero-note">题库现有 ${qs.length} 道题，分 ${cats.length} 类，每道都配了预置对照卡。${Object.keys(state.practiced).length ? '你已经练过 ' + Object.keys(state.practiced).length + ' 道。' : ''}</p>
-        </div>
-        <div class="hero-sheet" aria-hidden="true">
-          <div class="sheet-holes"><i></i><i></i><i></i></div>
-          <div class="sheet-col">
-            <span class="sheet-tag">示例题面</span>
-            <p class="sheet-q">3 个月内提升大学生用户留存，预算 50 万，请给出方案</p>
-            <div class="sheet-lines"><i></i><i></i><i></i></div>
-            <span class="sheet-sign">我写的思路</span>
-          </div>
-          <div class="sheet-col">
-            <span class="sheet-tag sheet-tag-red">交卷后才展开</span>
-            <p class="sheet-note">先定「留存」的口径</p>
-            <p class="sheet-note">找原因，再排优先级</p>
-            <p class="sheet-note">50 万怎么配要写清</p>
-            <span class="sheet-mark">覆盖 0 / 6</span>
-          </div>
-        </div>
-      </div>
-      <h2 class="section-title">从一类题型开始</h2>
-      <div class="cat-list">
-        ${cats.map(c => {
-          const n = qs.filter(q => q.categoryId === c.id).length;
-          return `<button class="cat-row" data-nav="category" data-id="${c.id}">
-            <span class="cat-no">${c.no}</span>
-            <span>
-              <span class="cat-name" style="display:block">${esc(c.name)}</span>
-              <span class="cat-gist" style="display:block">${esc(c.gist)}</span>
-              <span class="cat-point" style="display:block">考点：${esc(c.examPoint)}</span>
-            </span>
-            <span class="cat-meta">${n} 道题</span>
-          </button>`;
-        }).join('')}
-      </div>
+  /* ---------- 首页：蓝白渐变 Hero + 四题型色块入口 ----------
+   * 视觉与站内其它页分开：全部用 hp- 前缀，避免影响答题页 / 分析页的细线系统。
+   * 文案与数字都取自题库真源（cats / qs / state.practiced），不写死题目规模。
+   */
+  const HOME_META = {
+    design: {
+      gist: '提出方案，设计策略', tint: '#2f6ea5', soft: '#e8f1f9', ink: '#1b4b73',
+      icon: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.1 1 1.7l.1.5h5l.1-.5c.1-.6.4-1.2 1-1.7A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+    },
+    priority: {
+      gist: '排序取舍，明确优先', tint: '#c0492f', soft: '#fbeee9', ink: '#a33a24',
+      icon: '<path d="M4 6h10M4 12h8M4 18h6M17 7v10M17 7l-2 2M17 7l2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+    },
+    dilemma: {
+      gist: '权衡利弊，表达立场', tint: '#e0a33a', soft: '#fbf3e3', ink: '#9a6c17',
+      icon: '<path d="M12 4v16M6 8h12M4 8l-2 5h4l-2-5ZM20 8l-2 5h4l-2-5ZM8 20h8M4 16a3 3 0 0 0 3 3M20 16a3 3 0 0 1-3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    },
+    biz: {
+      gist: '分析问题，提出建议', tint: '#2f6a58', soft: '#e7f2ed', ink: '#22513f',
+      icon: '<path d="M4 20h16M6 20v-6M11 20V9M16 20v-9M20 20V5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+    }
+  };
 
-      <section class="how-to" aria-label="练习方式">
-        <h2 class="section-title">怎么练</h2>
-        <figure class="viz-figure">
-          <img class="viz-img" src="assets/viz-flow.svg" alt="练习闭环：只给题先自己写、交卷、逐条对照、看薄弱点" loading="lazy">
-          <figcaption class="viz-cap">交卷前不露拆解，交卷后自己勾覆盖；判断权始终在你手里。</figcaption>
-        </figure>
+  /* 群面讨论场景插画：自绘 SVG，无外部图片 */
+  function homeArt() {
+    return `<svg viewBox="0 0 620 430" role="img" aria-label="群面讨论场景插画：六位候选人围桌讨论">
+      <defs>
+        <linearGradient id="hpBgArc" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#a9cbe6" stop-opacity=".25"/>
+        </linearGradient>
+        <linearGradient id="hpTable" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8fb8d8"/><stop offset="1" stop-color="#4f83ad"/>
+        </linearGradient>
+        <linearGradient id="hpFig" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3f6f99"/><stop offset="1" stop-color="#1b4b73"/>
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="url(#hpBgArc)" stroke-width="1.4">
+        <circle cx="400" cy="170" r="196"/><circle cx="400" cy="170" r="158"/><circle cx="400" cy="170" r="120"/>
+      </g>
+      <g stroke="#ffffff" stroke-opacity=".38" stroke-width="1.2">
+        <path d="M438 12 V250 M498 30 V232 M556 66 V196"/><path d="M212 42 H600 M212 92 H600"/>
+      </g>
+      <path d="M92 322 Q310 274 548 322 Q556 348 528 358 Q310 322 112 358 Q84 348 92 322 Z" fill="url(#hpTable)" opacity=".85"/>
+      <path d="M112 358 Q310 322 528 358 L528 366 Q310 330 112 366 Z" fill="#1b4b73" opacity=".28"/>
+      <g fill="#79a6c9" opacity=".72">
+        <circle cx="196" cy="212" r="21"/><path d="M164 300 Q168 244 196 244 Q224 244 228 300 Z"/>
+        <circle cx="266" cy="196" r="22"/><path d="M232 292 Q236 228 266 228 Q296 228 300 292 Z"/>
+        <circle cx="344" cy="190" r="22"/><path d="M310 288 Q314 222 344 222 Q374 222 378 288 Z"/>
+        <circle cx="424" cy="196" r="22"/><path d="M390 292 Q394 228 424 228 Q454 228 458 292 Z"/>
+        <circle cx="494" cy="212" r="21"/><path d="M462 300 Q466 244 494 244 Q522 244 526 300 Z"/>
+      </g>
+      <g fill="url(#hpFig)">
+        <circle cx="238" cy="238" r="24"/><path d="M200 330 Q204 268 238 268 Q272 268 276 330 Z"/>
+        <circle cx="404" cy="238" r="24"/><path d="M366 330 Q370 268 404 268 Q438 268 442 330 Z"/>
+      </g>
+      <g fill="#143a5c">
+        <circle cx="320" cy="272" r="29"/><path d="M262 400 Q268 312 320 312 Q372 312 378 400 Z"/>
+      </g>
+      <g opacity=".8">
+        <rect x="286" y="330" width="46" height="20" rx="3" fill="#eef5fb" transform="rotate(-6 309 340)"/>
+        <rect x="358" y="332" width="40" height="18" rx="3" fill="#eef5fb" transform="rotate(7 378 341)"/>
+      </g>
+    </svg>`;
+  }
+
+  function renderHome(cats, qs) {
+    const total = qs.reduce((n, q) => n + (q.checklist ? q.checklist.length : 0), 0);
+    const practiced = Object.keys(state.practiced).length;
+    const chips = [qs.length + ' 道题', cats.length + ' 类题型', total + ' 条对照项', '5 个破题阶段'];
+    if (practiced) chips.push('已练 ' + practiced + ' 道');
+    const cards = cats.map(c => {
+      const m = HOME_META[c.id] || HOME_META.design;
+      const n = qs.filter(q => q.categoryId === c.id).length;
+      return `<button class="hp-card" data-nav="category" data-id="${esc(c.id)}"
+        style="--tint:${m.tint};--tint-soft:${m.soft};--tint-ink:${m.ink}">
+        <span class="hp-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg></span>
+        <span class="hp-card-name">${esc(String(c.name).replace(/类$/, ''))}</span>
+        <span class="hp-card-gist">${esc(m.gist)}</span>
+        <span class="hp-card-foot">
+          <span class="hp-card-count">${n} 道题</span>
+          <span class="hp-card-go" aria-hidden="true">→</span>
+        </span>
+      </button>`;
+    }).join('');
+    return `<div class="hp">
+      <section class="hp-hero">
+        <div class="hp-hero-inner">
+          <div class="hp-hero-copy">
+            <span class="hp-eyebrow"><i></i>开源 · 免费 · 非营利</span>
+            <h1 class="hp-title">你好，<br>准备好迎接<br><em>下一场群面</em>了吗？</h1>
+            <p class="hp-lead">在这里，开启你的群面思维训练之旅</p>
+            <div class="hp-actions">
+              <button class="hp-btn hp-btn-primary" data-nav="bank">开始练习 <span class="hp-arrow">→</span></button>
+              <button class="hp-btn hp-btn-warm" data-nav="analysis">看四类题怎么破 <span class="hp-arrow">↗</span></button>
+            </div>
+            <div class="hp-chips">${chips.map(x => `<span>${esc(x)}</span>`).join('')}</div>
+          </div>
+          <div class="hp-art">${homeArt()}<span class="hp-art-cap">先自己拆，交卷后再对着看</span></div>
+        </div>
       </section>
-      <p class="source-note">题型据牛客、人人都是产品经理、鸟哥笔记、B 站公开面经归纳；聚焦产品经理 / 产品运营。</p>
+
+      <section class="hp-wrap hp-types">
+        <div class="hp-sec-head">
+          <span class="hp-sec-bar"></span><h2>选择题型</h2>
+          <p>从一类高频题开始 · 交卷前不露拆解，交卷后逐条对照</p>
+        </div>
+        <div class="hp-grid">${cards}</div>
+      </section>
+
+      <section class="hp-wrap hp-flow">
+        <div class="hp-flow-inner">
+          <div class="hp-flow-copy">
+            <h3 class="hp-flow-title">不背标准答案，<br>练的是<span>拆题的骨架</span></h3>
+            <p class="hp-flow-sub">陪练只给题和三步追问，判断权始终在你手里；预置对照卡写死、可审校，不做会漂移的 AI 现场打分。</p>
+            <button class="hp-flow-cta" data-nav="bank">从题库挑一道 <span>→</span></button>
+          </div>
+          <div class="hp-steps">
+            <div class="hp-step hp-step-1"><span class="hp-step-no">STEP 01</span><div><strong>只给题，先自己写</strong><small>题面 + 三步追问，写在笔记本纸页上，交卷前看不到任何拆解。</small></div></div>
+            <div class="hp-step hp-step-2"><span class="hp-step-no">STEP 02</span><div><strong>交卷后左右对照</strong><small>展开预置拆解与逐条对照项，自己勾覆盖，左栏 sticky 陪着看。</small></div></div>
+            <div class="hp-step hp-step-3"><span class="hp-step-no">STEP 03</span><div><strong>看薄弱阶段</strong><small>按读题 / 立标准 / 给结论 / 论据 / 收敛五阶段生成能力画像。</small></div></div>
+          </div>
+        </div>
+      </section>
+
+      <p class="hp-wrap hp-source">题型据牛客、人人都是产品经理、鸟哥笔记、B 站公开面经归纳；聚焦产品经理 / 产品运营。</p>
     </div>`;
   }
 
@@ -600,7 +673,7 @@
       <h1 class="page-title">关于这个开源项目</h1>
       <p class="page-lead">群面拆解台是一个开源、免费、非营利的产品岗校招群面练习项目。没有付费墙、没有订阅、没有广告，也不做 AI 现场打分点评。</p>
       <div class="about-badge">代码 MIT · 内容 CC BY-SA 4.0</div>
-      <span class="about-ver">v0.10.0 · ${qs.length} 题 / ${total} 条对照项</span>
+      <span class="about-ver">v0.11.0 · ${qs.length} 题 / ${total} 条对照项</span>
 
       <section class="about-sec">
         <h2>它解决什么问题</h2>
@@ -670,6 +743,8 @@
 
   /* ---------- 渲染入口 ---------- */
   function render() {
+    /* 首页保持 hp- 版式；其余页面统一用 v0.11 蓝白色块视觉层（见 styles.css 末尾） */
+    document.body.classList.toggle('is-home', state.view === 'home');
     const cats = window.GMRepo.categories();
     const qs = window.GMRepo.questions();
     const shell = $('#shell');
@@ -693,7 +768,8 @@
     else if (state.view === 'about') body = renderAbout(cats, qs);
     else body = renderHome(cats, qs);
 
-    shell.innerHTML = railHtml(cats, qs) + `<main class="main">${body}</main>`;
+    shell.innerHTML = railHtml(cats, qs) +
+      `<main class="main${state.view === 'home' ? ' main-home' : ''}">${body}</main>`;
     updateTopbar();
     if (state.view === 'records') fillRecords();
     if ((state.view === 'analysis' || state.view === 'profile') && !state.stats) loadStats();

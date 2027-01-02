@@ -18,6 +18,8 @@
 | 用户是谁、练什么、为什么不做 AI 打分 | [PRODUCT.md](PRODUCT.md) |
 | 分层、API、三种部署形态、云通道与隐私 | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 一个人怎么靠脚本与自动化维护这个项目 | [OPC.md](OPC.md) |
+| OPC 创新设计报告（定位 / 创新 / 验证 / 第三方合规） | [OPC-INNOVATION-REPORT.md](OPC-INNOVATION-REPORT.md) |
+| 评审视频策划与分镜脚本（六要点 / 26 镜 / 逐字旁白） | [REVIEW-VIDEO-SCRIPT.md](REVIEW-VIDEO-SCRIPT.md) |
 
 ## 治理与协作
 
